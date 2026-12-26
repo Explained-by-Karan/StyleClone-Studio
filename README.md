@@ -2,9 +2,10 @@
 
 A Windows desktop app that takes a **single YouTube video URL**, reverse-engineers its complete editing, motion graphics, cinematography, typography, pacing, and sound design style, and exports a standalone, reusable **`SKILL.md`** file you can attach alongside your own raw footage, script, topic, or voiceover to recreate that exact editing style on any new video.
 
-> Created by **Karan** — Subscribe on [YouTube](https://www.youtube.com/channel/UCckdQhdIb1xHqFdeVBmLPwg) for AI video editing workflows, tools, and updates.
+## Follow & Subscribe
+Enjoying **HighRes**? Subscribe to **KarranExplains** on YouTube for more tech fixes, AI workflows, and PC guides:
 
----
+[![Subscribe on YouTube](https://img.shields.io/badge/Subscribe_on_YouTube-KarranExplains-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@KarranExplains)
 
 ## How It Works (3 Steps)
 
