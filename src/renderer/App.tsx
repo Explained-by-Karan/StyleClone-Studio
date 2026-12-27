@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AnalysisResult,
   BinaryStatus,
@@ -50,6 +50,15 @@ export const App: React.FC = () => {
 
   // Active delivery state
   const [activeResult, setActiveResult] = useState<AnalysisResult | null>(null);
+  const activeRunIdRef = useRef<string | null>(null);
+  const lastCelebratedRunIdRef = useRef<string | null>(null);
+
+  const celebrateCompletion = useCallback((runKey?: string) => {
+    const key = runKey || activeRunIdRef.current || 'completed';
+    if (lastCelebratedRunIdRef.current === key) return;
+    lastCelebratedRunIdRef.current = key;
+    setSubscribeOpen(true);
+  }, []);
 
   // Initial load
   useEffect(() => {
@@ -77,15 +86,17 @@ export const App: React.FC = () => {
       }
       if (event.error) setPipelineError(event.error);
 
-      if (event.status === 'completed' && event.result) {
-        setActiveResult(event.result);
+      if (event.status === 'completed') {
+        if (event.result) {
+          setActiveResult(event.result);
+          setView('delivery');
+        }
         void window.styleClone.getHistory().then(setHistory);
-        setView('delivery');
-        setSubscribeOpen(true);
+        celebrateCompletion(event.runId || event.result?.item.id);
       }
     });
     return unsub;
-  }, []);
+  }, [celebrateCompletion]);
 
   const openSettings = useCallback((tab: SettingsTab = 'provider') => {
     setSettingsTab(tab);
@@ -101,16 +112,28 @@ export const App: React.FC = () => {
       setLogs([]);
       setPipelineError(null);
       setPipelineStatus('running');
+      activeRunIdRef.current = null;
       setView('progress');
 
       try {
-        await window.styleClone.startAnalysis(url);
+        const started = await window.styleClone.startAnalysis(url) as
+          | { runId?: string; result?: AnalysisResult }
+          | undefined;
+        if (started?.runId) {
+          activeRunIdRef.current = started.runId;
+        }
+        if (started?.result) {
+          setActiveResult(started.result);
+          void window.styleClone.getHistory().then(setHistory);
+          setView('delivery');
+          celebrateCompletion(started.runId || started.result.item.id);
+        }
       } catch (err) {
         setPipelineStatus('error');
         setPipelineError((err as Error).message || 'Could not start analysis.');
       }
     },
-    []
+    [celebrateCompletion]
   );
 
   const handleCancel = useCallback(async () => {
