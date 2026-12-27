@@ -60,7 +60,6 @@ interface PersistedSettings {
   ytDlpCookiesBrowser: YtDlpCookiesBrowser;
   outputDir: string;
   keepTempFiles: boolean;
-  hideSubscribePrompt: boolean;
   customPromptStage1: string | null;
   customPromptStage2: string | null;
 }
@@ -156,7 +155,6 @@ function readPersistedSettings(): PersistedSettings {
     ytDlpCookiesBrowser: 'none',
     outputDir: getDefaultOutputDir(),
     keepTempFiles: false,
-    hideSubscribePrompt: false,
     customPromptStage1: null,
     customPromptStage2: null,
   };
@@ -221,7 +219,6 @@ export function loadSettings(): AppSettings {
     ytDlpCookiesBrowser: normalizeCookiesBrowser(p.ytDlpCookiesBrowser),
     outputDir: p.outputDir,
     keepTempFiles: Boolean(p.keepTempFiles),
-    hideSubscribePrompt: Boolean(p.hideSubscribePrompt),
     customPromptStage1: p.customPromptStage1 ?? null,
     customPromptStage2: p.customPromptStage2 ?? null,
   };
@@ -245,7 +242,6 @@ export function getSafeSettings(): SafeAppSettings {
     ytDlpCookiesBrowser: s.ytDlpCookiesBrowser,
     outputDir: s.outputDir,
     keepTempFiles: s.keepTempFiles,
-    hideSubscribePrompt: Boolean(s.hideSubscribePrompt),
     customPromptStage1: s.customPromptStage1,
     customPromptStage2: s.customPromptStage2,
     hasGeminiApiKey: Boolean(s.geminiApiKey),
@@ -328,9 +324,6 @@ export function saveSettings(update: SettingsUpdate): SafeAppSettings {
   }
   if (typeof update.keepTempFiles === 'boolean') {
     next.keepTempFiles = update.keepTempFiles;
-  }
-  if (typeof update.hideSubscribePrompt === 'boolean') {
-    next.hideSubscribePrompt = update.hideSubscribePrompt;
   }
   if (update.customPromptStage1 !== undefined) {
     next.customPromptStage1 = update.customPromptStage1 && update.customPromptStage1.trim()

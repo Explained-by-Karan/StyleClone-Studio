@@ -62,9 +62,6 @@ export const App: React.FC = () => {
       setSettings(s);
       setBinaries(b);
       setHistory(h);
-      if (!s.hideSubscribePrompt) {
-        setSubscribeOpen(true);
-      }
     })();
   }, []);
 
@@ -84,6 +81,7 @@ export const App: React.FC = () => {
         setActiveResult(event.result);
         void window.styleClone.getHistory().then(setHistory);
         setView('delivery');
+        setSubscribeOpen(true);
       }
     });
     return unsub;
@@ -239,14 +237,7 @@ export const App: React.FC = () => {
 
       <SubscribeModal
         open={subscribeOpen}
-        onClose={(dontShowAgain) => {
-          setSubscribeOpen(false);
-          if (dontShowAgain) {
-            void window.styleClone
-              .saveSettings({ hideSubscribePrompt: true })
-              .then(setSettings);
-          }
-        }}
+        onClose={() => setSubscribeOpen(false)}
       />
     </div>
   );

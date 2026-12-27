@@ -26,7 +26,6 @@ export interface AppSettings {
   ytDlpCookiesBrowser: YtDlpCookiesBrowser;
   outputDir: string;
   keepTempFiles: boolean;
-  hideSubscribePrompt?: boolean;
   customPromptStage1: string | null;
   customPromptStage2: string | null;
 }
@@ -58,7 +57,6 @@ export interface SettingsUpdate {
   ytDlpCookiesBrowser?: YtDlpCookiesBrowser;
   outputDir?: string;
   keepTempFiles?: boolean;
-  hideSubscribePrompt?: boolean;
   customPromptStage1?: string | null;
   customPromptStage2?: string | null;
 }
