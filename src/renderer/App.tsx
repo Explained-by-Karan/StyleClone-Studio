@@ -50,15 +50,15 @@ export const App: React.FC = () => {
 
   // Active delivery state
   const [activeResult, setActiveResult] = useState<AnalysisResult | null>(null);
-  const activeRunIdRef = useRef<string | null>(null);
-  const lastCelebratedRunIdRef = useRef<string | null>(null);
+  const isFreshGenerationRef = useRef(false);
 
-  const celebrateCompletion = useCallback((runKey?: string) => {
-    const key = runKey || activeRunIdRef.current || 'completed';
-    if (lastCelebratedRunIdRef.current === key) return;
-    lastCelebratedRunIdRef.current = key;
-    setSubscribeOpen(true);
-  }, []);
+  // Trigger post-generation subscribe popup strictly on fresh transition to DeliveryView
+  useEffect(() => {
+    if (view === 'delivery' && activeResult && isFreshGenerationRef.current) {
+      isFreshGenerationRef.current = false;
+      setSubscribeOpen(true);
+    }
+  }, [view, activeResult]);
 
   // Initial load
   useEffect(() => {
@@ -86,17 +86,18 @@ export const App: React.FC = () => {
       }
       if (event.error) setPipelineError(event.error);
 
-      if (event.status === 'completed') {
-        if (event.result) {
-          setActiveResult(event.result);
-          setView('delivery');
-        }
+      if (event.status === 'error' || event.status === 'cancelled') {
+        isFreshGenerationRef.current = false;
+      }
+
+      if (event.status === 'completed' && event.result) {
+        setActiveResult(event.result);
         void window.styleClone.getHistory().then(setHistory);
-        celebrateCompletion(event.runId || event.result?.item.id);
+        setView('delivery');
       }
     });
     return unsub;
-  }, [celebrateCompletion]);
+  }, []);
 
   const openSettings = useCallback((tab: SettingsTab = 'provider') => {
     setSettingsTab(tab);
@@ -112,35 +113,29 @@ export const App: React.FC = () => {
       setLogs([]);
       setPipelineError(null);
       setPipelineStatus('running');
-      activeRunIdRef.current = null;
+      isFreshGenerationRef.current = true;
+      setSubscribeOpen(false);
       setView('progress');
 
       try {
-        const started = await window.styleClone.startAnalysis(url) as
-          | { runId?: string; result?: AnalysisResult }
-          | undefined;
-        if (started?.runId) {
-          activeRunIdRef.current = started.runId;
-        }
-        if (started?.result) {
-          setActiveResult(started.result);
-          void window.styleClone.getHistory().then(setHistory);
-          setView('delivery');
-          celebrateCompletion(started.runId || started.result.item.id);
-        }
+        await window.styleClone.startAnalysis(url);
       } catch (err) {
+        isFreshGenerationRef.current = false;
         setPipelineStatus('error');
         setPipelineError((err as Error).message || 'Could not start analysis.');
       }
     },
-    [celebrateCompletion]
+    []
   );
 
   const handleCancel = useCallback(async () => {
+    isFreshGenerationRef.current = false;
     await window.styleClone.cancelAnalysis();
   }, []);
 
   const handleSelectHistory = useCallback(async (id: string) => {
+    isFreshGenerationRef.current = false;
+    setSubscribeOpen(false);
     const res = await window.styleClone.openHistoryItem(id);
     if (res) {
       setActiveResult(res);
@@ -259,7 +254,7 @@ export const App: React.FC = () => {
       />
 
       <SubscribeModal
-        open={subscribeOpen}
+        isOpen={subscribeOpen}
         onClose={() => setSubscribeOpen(false)}
       />
     </div>

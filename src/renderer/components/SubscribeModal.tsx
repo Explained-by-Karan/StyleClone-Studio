@@ -1,16 +1,17 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Youtube, ExternalLink, CheckCircle2, FileCode2 } from 'lucide-react';
 
 const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/channel/UCckdQhdIb1xHqFdeVBmLPwg';
 
 interface SubscribeModalProps {
-  open: boolean;
+  isOpen: boolean;
   onClose: () => void;
 }
 
-export const SubscribeModal: React.FC<SubscribeModalProps> = ({ open, onClose }) => {
+export const SubscribeModal: React.FC<SubscribeModalProps> = ({ isOpen, onClose }) => {
   useEffect(() => {
-    if (!open) return;
+    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -19,18 +20,18 @@ export const SubscribeModal: React.FC<SubscribeModalProps> = ({ open, onClose })
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, onClose]);
+  }, [isOpen, onClose]);
 
-  if (!open) return null;
+  if (!isOpen) return null;
 
   const handleSubscribe = async () => {
     await window.styleClone.openExternal(YOUTUBE_CHANNEL_URL);
     onClose();
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="subscribe-modal-title"
@@ -87,6 +88,7 @@ export const SubscribeModal: React.FC<SubscribeModalProps> = ({ open, onClose })
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
