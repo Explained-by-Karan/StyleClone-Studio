@@ -1,4 +1,4 @@
-# StyleClone by Karan
+# Skill File Generator
 
 A Windows desktop app that takes a **single YouTube video URL**, reverse-engineers its complete editing, motion graphics, cinematography, typography, pacing, and sound design style, and exports a standalone, reusable **`SKILL.md`** file you can attach alongside your own raw footage, script, topic, or voiceover to recreate that exact editing style on any new video.
 
